@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: bge-small-embedding-service
+    name: bge-small-embedding-service-node1
     runtime: python
     plan: free
     region: singapore
@@ -8,6 +8,32 @@ services:
     startCommand: "uvicorn main:app --host 0.0.0.0 --port $PORT"
     envVars:
       - key: EMBEDDING_API_KEY
-        generateValue: true
+        sync: false
+      - key: PYTHON_VERSION
+        value: 3.11.9
+
+  - type: web
+    name: bge-small-embedding-service-node2
+    runtime: python
+    plan: free
+    region: singapore
+    buildCommand: "pip install -r requirements.txt"
+    startCommand: "uvicorn main:app --host 0.0.0.0 --port $PORT"
+    envVars:
+      - key: EMBEDDING_API_KEY
+        sync: false
+      - key: PYTHON_VERSION
+        value: 3.11.9
+
+  - type: web
+    name: bge-small-embedding-service-node3
+    runtime: python
+    plan: free
+    region: singapore
+    buildCommand: "pip install -r requirements.txt"
+    startCommand: "uvicorn main:app --host 0.0.0.0 --port $PORT"
+    envVars:
+      - key: EMBEDDING_API_KEY
+        sync: false
       - key: PYTHON_VERSION
         value: 3.11.9
