@@ -1,9 +1,7 @@
-# bge-small Embedding Service (Render, free tier)
+# bge-small Embedding Service (Render)
 
 A minimal FastAPI service that embeds text with `BAAI/bge-small-en-v1.5`
 using [`fastembed`](https://github.com/qdrant/fastembed) (ONNX Runtime),
-not `sentence-transformers`/`torch`. This matters on Render's free tier:
-torch alone is close to the entire 512MB RAM budget; ONNX Runtime is not.
 
 ## Deploy
 
@@ -17,28 +15,13 @@ torch alone is close to the entire 512MB RAM budget; ONNX Runtime is not.
    - Start command: `uvicorn main:app --host 0.0.0.0 --port $PORT`
    - Plan: Free
 3. Render auto-generates `EMBEDDING_API_KEY` (see `render.yaml`) — copy
-   it from the service's Environment tab.
+   it from the service's Environment tab. ( Not enablesd now )
 4. In your RAG backend, set:
    ```
-   EMBEDDING_URL=https://your-service.onrender.com
+   EMBEDDING_URLS=https://your-service1.onrender.com,https://your-service2.onrender.com,https://your-service3.onrender.com
    EMBEDDING_API_KEY=<the generated key>
    USE_LOCAL_FALLBACK=false
    ```
-
-## Free-tier limits to plan around
-
-- **512MB RAM / 0.1 CPU.** bge-small's ONNX weights are ~130MB, so this
-  fits — but batch size matters. The `/embed` endpoint caps requests at
-  256 texts; keep the RAG platform's chunk batches under that.
-- **Spins down after 15 minutes idle**, ~30-60s cold start on the next
-  request. The backend's `embed_texts()` call uses a 90s timeout to
-  absorb this. If you're demoing live, hit `/health` once beforehand to
-  warm it up.
-- **No persistent disk** on the free plan — the ONNX model downloads
-  fresh from the Hugging Face Hub on every cold start (a few seconds,
-  cached in memory for the container's lifetime).
-- Render's free Postgres/Redis add-ons aren't used here; this service is
-  stateless.
 
 ## API
 

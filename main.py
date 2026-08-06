@@ -1,8 +1,8 @@
 """
-Standalone embedding API for bge-small, sized to fit Render's free web
-service (512MB RAM, 0.1 CPU). Uses `fastembed` (ONNX Runtime under the
+Standalone embedding API for bge-small, sized to fit Render's web
+service. Uses `fastembed` (ONNX Runtime under the
 hood) instead of sentence-transformers/torch — torch alone is close to
-the whole free-tier RAM budget, ONNX Runtime is not.
+the whole RAM budget, ONNX Runtime is not.
 """
 
 import os
@@ -57,7 +57,7 @@ async def embed(req: EmbedRequest, x_api_key: str | None = Header(default=None))
     if not req.texts:
         raise HTTPException(400, "texts must be a non-empty list")
     if len(req.texts) > 256:
-        raise HTTPException(400, "Max 256 texts per request on this free instance")
+        raise HTTPException(400, "Max 256 texts per request on this instance")
 
     model = model_holder["model"]
     vectors = list(model.embed(req.texts))
